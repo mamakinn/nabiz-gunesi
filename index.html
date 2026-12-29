@@ -222,7 +222,7 @@ const MN={chest:'Göğüs',delt:'Omuz',bi:'Ön kol',fore:'Bilek ve alt kol',core
 const PER={run:{quad:1,calf:1.2,ham:.8,glute:.8,shin:.7,core:.3},walk:{quad:.3,calf:.4,ham:.25,glute:.3,shin:.2},yoga:{core:.6,obl:.5,lower:.5,glute:.4,quad:.4,ham:.3,delt:.5,lat:.3,trap:.3,tri:.3}};
 const sets=d=>Object.values(L(d).lift||{}).reduce((a,x)=>a+(+x.s||0),0);
 function load(to,span=28){const m=Object.fromEntries(Object.keys(MN).map(k=>[k,0])),put=(w,k)=>{for(const i in w)m[i]+=w[i]*k};
-  for(let i=0;i<span;i++){const d=add(to,-i),l=L(d).lift||{},own=sets(d)>0;EX.forEach(([k,,w])=>put(w,+l[k]?.s||0));let yo=false;
+  for(let i=0;i<span;i++){const d=add(to,-i),l=L(d).lift||{},own=sets(d)>0;EX.forEach(([k,,w])=>put(w,+l[k]?.s||0));(PL?.daily||[]).forEach(q=>{const w=EX.find(x=>x[0]===q[3])?.[2];if(w&&L(d).done?.[q[0]]&&!l[q[3]]?.s)put(w,q[4])});let yo=false;
     (G(d).acts||[]).forEach(a=>{const t=String(a.type).toLocaleLowerCase('tr'),k=(+a.min||0)/10;if(t.includes('koşu'))put(PER.run,k);else if(t.includes('yürüyüş'))put(PER.walk,k);else if(t.includes('yoga')){yo=true;put(PER.yoga,k)}else if(t.includes('ağırlık')&&!own)EX.forEach(([,,w])=>put(w,k*4/EX.length))});
     if(L(d).done?.spor&&!yo&&PL?.phases){const x=plan(d);if(x?.kind==='yoga')put(PER.yoga,(x.min||20)/10)}}
   return m}
@@ -259,7 +259,7 @@ function yil(){const a='2027-01-01',b='2027-12-31',k=diff(a,real),ds=Array.from(
   $('sl').innerHTML=!Y?'':Y.streaks.map(x=>{const c=Math.max(0,diff(x.since,real)),bs=Math.max(x.best||0,c),nx=[3,7,14,30,60,100,200,365].find(q=>q>c);return`<div class="st"><strong>${c}</strong><span><b>${esc(x.t)}</b><small class="mut">${c?'gün':'bugün başladı'}${nx?`, ${nx} güne ${nx-c} kaldı`:''}${bs>c?`, rekor ${bs}`:''}</small></span><button class="btn ghost" data-s="${esc(x.id)}">${c?'Bozuldu':'Sil'}</button></div>`}).join('');
   $('sc').innerHTML=!Y?'':SUG.filter(t=>!Y.streaks.some(x=>x.t===t)).map(t=>`<button type="button">${t}</button>`).join('')}
 function todo(){const x=plan(day);$('todo').hidden=!x;if(!x)return;const dn=L(day).done||{};$('todoh').textContent=day===real?'Bugünün planı':'O günün planı';
-  $('todol').innerHTML=tick(did(day,x),'spor',label(x),x.note)+tick(dn.isik,'isik',`Kalkış ${x.wake}, sonra dışarı`,'15 dakika gün ışığı')+tick(dn.yatis,'yatis',`Yatış en geç ${x.bed}`,'Son bir saat ekransız');$('zor').textContent=L(day).easy?'Normal plana dön':'Bugün zor, hafiflet'}
+  $('todol').innerHTML=tick(did(day,x),'spor',label(x),x.note)+(L(day).easy?'':(PL.daily||[]).map(q=>tick(dn[q[0]],q[0],q[1],q[2])).join(''))+tick(dn.isik,'isik',`Kalkış ${x.wake}, sonra dışarı`,'15 dakika gün ışığı')+tick(dn.yatis,'yatis',`Yatış en geç ${x.bed}`,'Son bir saat ekransız');$('zor').textContent=L(day).easy?'Normal plana dön':'Bugün zor, hafiflet'}
 function planV(){const x=plan(real);$('p0').hidden=!!x;$('p1').hidden=!x;if(!x){$('p0').textContent=PL?'Bu tarih için plan yok. Yeni dönemi birlikte kurarız.':'Plan yükleniyor.';return}
   $('ph').textContent=`${x.p.name} dönemi, ${x.w+1}. hafta`;$('pn').textContent=x.p.note+(x.easy?' Bu hafta hafif hafta, koşular kısa.':'');
   const mon=add(add(real,-wkday(real)),wkOff*7),y=plan(mon)||x,dm={day:'numeric',month:'short'};$('wl').disabled=mon<=PL.start;$('wr').disabled=add(mon,7)>PL.phases.at(-1).to;
